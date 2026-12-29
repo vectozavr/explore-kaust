@@ -63,7 +63,7 @@ class Tour {
     this.languages(false);
     $$('.sound').forEach(b=>{const k=this.preferences.sound?'sound':'muted';this.render(b,icon(k));this.label(b,k)});
     this.daylight();
-    $('#picks').innerHTML=['reading','diner','park'].map(k=>'<button class="pick" data-go="'+k+'"><img src="views/'+k+'.jpg?v=1.4.1" alt="">'+icon('northeast')+'<span>'+this.t(k)+'</span></button>').join('');
+    $('#picks').innerHTML=['reading','diner','park'].map(k=>'<button class="pick" data-go="'+k+'"><img src="views/'+k+'.jpg?v=1.5.0" alt="">'+icon('northeast')+'<span>'+this.t(k)+'</span></button>').join('');
     this.suggest();
     if(this.s)this.state(this.s);
   }
@@ -84,7 +84,7 @@ class Tour {
   async prepare(){
     if(location.protocol==='file:'){this.fault('secure');return}
     try{
-      this.data=await fetchJSON('directory.json?v=1.4.1');
+      this.data=await fetchJSON('directory.json?v=1.5.0');
       for(const a of this.data.places)[a.title[2],a.sub[2]]=arabicPlaces[a.id]||[a.title[0],a.sub[0]];
       this.byId=Object.fromEntries(this.data.places.map(a=>[a.id,a]));
       const params=new URLSearchParams(location.search);
@@ -370,7 +370,7 @@ class Tour {
         primary('back',null,'back');
     }else if(layer==='about'){
       title=t('dataTitle');
-      body='<img alt="" src="views/park.jpg?v=1.4.1"><p>'+t('data')+'</p><p>'+t('disclaimer')+'</p>'+
+      body='<img alt="" src="views/park.jpg?v=1.5.0"><p>'+t('data')+'</p><p>'+t('disclaimer')+'</p>'+
         '<p class="caption">Godot 4.8 · WebGL 2 · WebAssembly</p><div class="links">'+[['credits.txt',t('notes')],['Godot-LICENSE.txt','Godot'],['Manrope-OFL.txt','Manrope'],['Arabic-OFL.txt','Noto Sans Arabic']].map(a=>'<a target="_blank" rel="noopener" href="'+a[0]+'">'+a[1]+'</a>').join('')+'</div>';
     }else if(layer==='help'){
       title=t('guide');
