@@ -1,8 +1,16 @@
 # Explore KAUST
 
+An independent 3D reconstruction of the academic campus in Thuwal, Saudi Arabia. Watch the film, then walk through the campus yourself in your browser.
+
+## Watch the film
+
+[![Play the film KAUST in 3D on YouTube](film.jpg)](https://youtu.be/-ipgwWhPy4A)
+
+## Walk through the campus
+
 **[Open the 3D campus tour](https://vectozavr.github.io/explore-kaust/)** · [Русская версия](https://vectozavr.github.io/explore-kaust/?lang=ru)
 
-Walk through the library, ride a lift down to KAUST Diner, or fly over the Red Sea waterfront. This independent reconstruction of the academic campus in Thuwal, Saudi Arabia, runs in your browser.
+Walk through the library, ride a lift down to KAUST Diner, or fly over the Red Sea waterfront.
 
 [![The KAUST library across the water in the late afternoon, captured in the game](waterfront.jpg)](https://vectozavr.github.io/explore-kaust/?place=water)
 
