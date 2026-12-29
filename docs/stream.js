@@ -148,13 +148,19 @@ class Districts {
     if(dx||dz||dy)this.look=[dx,dy,dz];
     const q=this.quality, v=Math.min(speed,36);
     const rows=this.rows;
-    const scale=[.72,1,1.41][q];
+    // Reach of every band, the same numbers as in terrain.gd. A sector is
+    // fetched a little before its first part starts to appear.
+    const scale=[.80,1,1.35][q];
+    const lead=1.04;
     // Bands are additive. Depth, glass, doors, and physics share the same transform.
     const sky=Math.min(1,Math.max(0,(y-16)/42));
-    const far=[350,540,780][q]+sky*105;
-    const ranges=[far,95*scale,50*scale,26*scale,12*scale,920,(158+sky*256)*scale,(145+sky*350)*scale,60*scale,32*scale,14*scale,q===0?172:385,21+v*.30];
-    const floor=[178,55,24,10,4,430,78+sky*168,73+sky*218,24,15,5,62,this.aerial?26:17];
-    const lag=[90,22,12,7,5,250,26,25,15,9,6,95,15];
+    const ranges=[460,240,110,46,18,920/scale,330,190,125,72,34,300,0,78,38,18,10,170].map(r=>r*scale*lead+2);
+    const climb=Math.min(1,Math.max(0,(y-14)/40))*1100;
+    ranges[0]+=climb;ranges[11]+=climb;
+    ranges[12]=21+v*.30;
+    const floor=[210,105,42,15,5,430,150+sky*150,73+sky*117,30,16,6,62,this.aerial?26:17,48,22,10,5,60];
+    if(this.aerial)floor[0]=ranges[0];
+    const lag=[60,30,16,9,6,250,26,25,18,12,8,60,15,18,10,7,5,30];
     const urgent=new Set(),recommended=new Set();
     const needed=new Set(),critical=new Set(),safety=[],pending=[],kits=new Map(),requiredKits=new Set();
     let required=0;
@@ -203,7 +209,7 @@ class Districts {
         required+=r[8]+Math.min(r[9]*.065,1.2*MB)+2800;
       }
       if(loaded||id===this.current)continue;
-      let priority=(req?0:40)+d/(ranges[k]||1)*8+(k===-1?-20:physics?-9-side*2:[2,4,7,10,12,1,2,3,7,7,11,14,0][k]-side*3);
+      let priority=(req?0:40)+d/(ranges[k]||1)*8+(k===-1?-20:physics?-9-side*2:[2,4,6,9,12,1,2,3,7,8,11,13,0,5,8,10,12,3][k]-side*3);
       // Cache possible landing surfaces during level flight. Postpone constructing
       // Jolt bodies far below the player until descent, or until a roof is close.
       if(physics&&!this.loading&&q===0&&y>35&&y-r[6]>18&&vy>-6){

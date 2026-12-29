@@ -26,7 +26,7 @@ On a phone, move with the left stick and swipe to look around. Tap the walking f
 | Map and room search | M |
 | Pause and open settings | Esc |
 
-The first visit to the waterfront downloads about 32 MB. The game streams nearby buildings and lighting as you move. Day and evening light are baked into the scene. For slower devices, select **Settings → Graphics → Light**.
+The first visit to the waterfront downloads about 33 MB. The game streams nearby buildings and lighting as you move. Day and evening light are baked into the scene. For slower devices, select **Settings → Graphics → Light**.
 
 ## About the model
 

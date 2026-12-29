@@ -1,4 +1,30 @@
 'use strict';
+// Soft edges for slats, leaves and dissolving objects. Godot discards or keeps
+// a whole pixel. Here its opacity becomes the number of covered samples, but
+// only for the programs that were written for it.
+(()=>{
+  const P=globalThis.WebGL2RenderingContext?.prototype;
+  if(!P)return;
+  const COVERAGE=0x809E,source=P.shaderSource,attach=P.attachShader,use=P.useProgram;
+  const marked=new WeakSet();
+  P.shaderSource=function(shader,text){
+    if(/#define ALPHA_SCISSOR_USED/.test(text)&&!/#define MODE_RENDER_DEPTH/.test(text)){
+      const keep=text.replace(/(if \(alpha < alpha_scissor_threshold\) \{\s*discard;\s*\}\s*)alpha = 1\.0;/g,'$1');
+      if(keep!==text){marked.add(shader);text=keep}
+    }
+    source.call(this,shader,text);
+  };
+  P.attachShader=function(program,shader){
+    if(marked.has(shader))marked.add(program);
+    attach.call(this,program,shader);
+  };
+  let on=false;
+  P.useProgram=function(program){
+    const want=!!program&&marked.has(program);
+    if(want!==on){on=want;if(on)this.enable(COVERAGE);else this.disable(COVERAGE)}
+    use.call(this,program);
+  };
+})();
 class Visitor {
   constructor(view, settings) {
     this.view=view;
@@ -99,8 +125,8 @@ class Visitor {
   }
   adjust(){
     const coarse=matchMedia('(pointer:coarse)').matches;
-    const cap=(coarse?[.85,1.28,2.14]:[.88,1.64,2.68])[this.options.quality]*1e6;
-    const ratio=Math.min(Math.max(1,devicePixelRatio),Math.sqrt(cap/(innerWidth*innerHeight)))*this.autoScale;
+    const cap=(coarse?[1.4,2.0,3.0]:[1.4,2.2,3.4])[this.options.quality]*1e6;
+    const ratio=Math.min(Math.max(1,devicePixelRatio),Math.sqrt(cap/(innerWidth*innerHeight)));
     const w=Math.max(2,Math.round(innerWidth*ratio/2)*2),h=Math.max(2,Math.round(innerHeight*ratio/2)*2);
     if(this.canvas.width!==w||this.canvas.height!==h){
       this.canvas.width=w;this.canvas.height=h;
@@ -122,11 +148,11 @@ class Visitor {
         const tag=document.createElement('script');
         tag.src='godot.js';tag.onload=ok;tag.onerror=no;document.head.appendChild(tag);
       });
-      const cells=fetchJSON('cells.gz?v=1.5.2').then(rows=>{
+      const cells=fetchJSON('cells.gz?v=1.6.0').then(rows=>{
         this.stream=new Districts(rows,this.options.quality,(type,err)=>this.view.fault(type,err));
         this.stream.focus(dest);
       });
-      [this.sizes]=await Promise.all([fetchJSON('sizes.json?v=1.5.2'),js,cells]);
+      [this.sizes]=await Promise.all([fetchJSON('sizes.json?v=1.6.0'),js,cells]);
       this.lights=new LightPages(this.sizes.lights);
       this.lights.locate(...dest.p);
       const missing=Engine.getMissingFeatures({threads:false});
@@ -175,10 +201,19 @@ class Visitor {
     if(this.period<2700)return;
     const rate=this.framesAt*1000/this.period;
     this.period=0;this.framesAt=0;
-    const last=this.autoScale;
-    if(rate<33)this.autoScale=Math.max(.62,this.autoScale-.10);
-    else if(rate>=53)this.autoScale=Math.min(1,this.autoScale+.05);
-    if(last!==this.autoScale)this.adjust();
+    // The canvas keeps its size: resizing it shows one torn frame. The engine
+    // draws the scene smaller instead. A steady 30 is a phone saving power,
+    // not a slow scene, and a step that gains nothing is taken back.
+    const trial=this.trial;this.trial=null;
+    if(trial&&rate<trial.rate*1.10){this.patience=(this.patience||30000)*2;this.waitUntil=t+this.patience;this.detail(trial.from);return}
+    const saving=rate>28.5&&rate<31;
+    if(rate<48&&!saving&&this.autoScale>.70&&t>(this.waitUntil||0)){this.trial={rate,from:this.autoScale};this.detail(this.autoScale-.12)}
+    else if(rate>=56&&this.autoScale<1&&t>(this.waitUntil||0)){this.waitUntil=t+20000;this.detail(this.autoScale+.12)}
+  }
+  detail(v){
+    v=Math.max(.64,Math.min(1,v));
+    if(Math.abs(v-this.autoScale)<.001)return;
+    this.autoScale=v;this.action('detail',v);
   }
   go(dest) {
     if(!this.stream||this.loading)return;
@@ -212,7 +247,7 @@ class Visitor {
   }
   quality(q){
     this.options.quality=q;
-    this.autoScale=1;
+    this.detail(1);
     this.period=0;this.framesAt=0;
     this.adjust();
     if(this.stream)this.stream.settings(q);
