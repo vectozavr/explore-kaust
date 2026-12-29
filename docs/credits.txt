@@ -1,0 +1,63 @@
+KAUST EXPLORER  ·  WEB EDITION
+Based on KAUST Explorer 1.1
+Independent academic campus reconstruction in Thuwal, Saudi Arabia.
+Ivan Ilin · exploratory visualisation project · 2026
+
+This project is independent of KAUST. It is intended for visiting the 3D model.
+Room outlines, furnishings and some structural details are approximate.
+
+Architecture and environment
+
+The interactive scene is derived from the local KAUST Academic Campus Blender
+project and its evaluated scene export. Opening axes and travel values are
+from the Blender 4.5 edition. The plans and visitor map are generated from
+geometry in the scene. The only furniture adjustments for the game are the
+shortened ends of two desks and the corresponding supports and desktop tray.
+
+The lift simulation reuses cabin interiors and shaft profiles from the
+campus study. Door pockets and moving landings, the operating pair at the
+glass pavilion, bilingual signs and travel speeds are game adaptations.
+Walking guidance is based on the model's collision surfaces. The app is
+not a real-world navigation or accessibility guide.
+
+Background geometry and sky lighting come from the companion film project.
+Cloud and star detail used to make the four sky probes is adapted from the
+following CC0 environments from Poly Haven.
+
+Kloppenheim 06 (Pure Sky) by Greg Zaal and Jarod Guest
+https://polyhaven.com/a/kloppenheim_06_puresky
+
+Qwantani Night (Pure Sky) by Greg Zaal and Jarod Guest
+https://polyhaven.com/a/qwantani_night_puresky
+
+The waterfront image is from the companion KAUST campus film. This tour
+includes its own gameplay sound and uses no film music or narration.
+
+Audio
+
+Footsteps, the garden, door hardware, lift chime, motor and sliding door effects
+were made for this game with OpenAI Sound. Shore and wind use the project's existing non-musical coastal sound
+design. Ambience changes with player position and speed.
+
+Engine
+
+Godot Engine, version 4.8 stable. The Godot MIT licence and bundled third-party
+notices are included as Godot-LICENSE.txt alongside the site.
+https://godotengine.org/license/
+
+Web adaptation
+
+The WebGL 2 edition runs the Godot player in WebAssembly. The web build
+streams the original model in layers of detail. Distant foliage and solar
+arrays have simplified geometry. Shadows, glass, water and material detail
+are adapted for the Compatibility renderer. Floor plans and room labels are
+derived from the model. These locations are for exploration only.
+
+The single-threaded Godot 4.8 web loader assembles the compressed engine
+and project from cacheable parts in world/. An optional web worker expands
+geometry packets before Godot uploads them.
+
+Manrope and Noto Sans Arabic are distributed under the SIL Open Font
+License 1.1. See Manrope-OFL.txt and Arabic-OFL.txt.
+https://github.com/google/fonts/tree/main/ofl/manrope
+https://github.com/google/fonts/tree/main/ofl/notosansarabic

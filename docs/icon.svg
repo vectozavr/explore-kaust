@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="night" x1=".1" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#294e60"/><stop offset=".52" stop-color="#122f40"/><stop offset="1" stop-color="#071e2d"/></linearGradient>
+<linearGradient id="sun" x1=".3" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#fff4d2"/><stop offset="1" stop-color="#f5b86c"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="1" y2=".6"><stop offset="0" stop-color="#70e9d9"/><stop offset="1" stop-color="#3f9da8"/></linearGradient>
+</defs>
+<rect x="100" y="113" width="824" height="824" rx="191" fill="#0d2333" opacity=".17"/>
+<rect x="100" y="100" width="824" height="824" rx="191" fill="url(#night)" stroke="#57818e" stroke-width="5"/>
+<path d="M232 576 V513 A280 280 0 0 1 792 513 V590 Q648 665 512 580 Q368 496 232 576Z" fill="url(#sun)"/>
+<g stroke="#173544" stroke-width="22">
+<path d="M286 331V561 M351 261V551 M416 224V563 M481 208V590 M546 208V624 M611 228V645 M676 265V642 M741 330V626"/>
+</g>
+<path d="M232 531 V513 A280 280 0 0 1 792 513 V550" fill="none" stroke="#ffdda0" stroke-width="30"/>
+<path d="M186 633 Q340 538 512 633 T838 633 M209 715 Q347 635 512 715 T815 715" fill="none" stroke="url(#sea)" stroke-width="32" stroke-linecap="round"/>
+</svg>
