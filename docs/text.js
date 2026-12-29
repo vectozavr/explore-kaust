@@ -8,7 +8,7 @@ const dict={
   guide:['How to explore','Управление'],settings:['Settings','Настройки'],menu:['Menu','Меню'],
   about:['About the model','Об этой модели'],places:['Explore campus','Карта кампуса'],map:['Campus map','Карта кампуса'],
   place:['Select a destination','Выбери место'],back:['Back','Назад'],home:['Start screen','К началу'],retry:['Try again','Повторить'],
-  locale:['Switch to Russian','Switch to English'],sound:['Sound on','Звук включён'],muted:['Sound off','Звук выключен'],
+  locale:['Language','Язык'],sound:['Sound on','Звук включён'],muted:['Sound off','Звук выключен'],
   toEvening:['Evening light','Вечерний свет'],toDay:['Daylight','Дневной свет'],day:['Day','День'],night:['Evening','Вечер'],
   walkmode:['Land and walk','Перейти на ходьбу'],flymode:['Take off','Взлететь'],
   walking:['Walking','Пешком'],flying:['Free flight','Свободный полёт'],

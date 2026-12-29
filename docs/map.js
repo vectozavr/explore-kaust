@@ -141,14 +141,14 @@ class CampusMap {
   roomItem(key,code){
     const p=this.rooms[key][code];
     const [b,l]=key.split('_'),y=this.floorMeta?.[key]?.[5]??p[2]-1.12;
-    return {id:'@'+key+'-'+code,key,room:code,p:[p[0],y,-p[1]],title:['Room '+code,'Комната '+code],sub:[b+' · '+l,b+' · '+l]};
+    return {id:'@'+key+'-'+code,key,room:code,p:[p[0],y,-p[1]],title:['Room '+code,'Комната '+code,'غرفة '+code],sub:Array(3).fill(b+' · '+l)};
   }
   list(){
     const q=$('#search').value.toLowerCase().trim().replace(/ё/g,'е'),k=this.filter;
     const flat=q.replace(/[\s.-]/g,'');
     const places=this.app.data.places.filter(a=>{
       if((k==='indoors'&&a.fly)||(k==='outdoors'&&!a.fly)||(k==='lifts'&&!/lift|low|pavilion/.test(a.id)))return false;
-      return !q||[a.id,...a.title,...a.sub,...(/lift|low|pavilion/.test(a.id)?['elevator лифт']:[])].join(' ').toLowerCase().replace(/ё/g,'е').includes(q);
+      return !q||[a.id,...a.title,...a.sub,...(/lift|low|pavilion/.test(a.id)?['elevator лифт مصعد']:[])].join(' ').toLowerCase().replace(/ё/g,'е').includes(q);
     });
     this.roomsActive=[];
     if(flat.length>=2&&this.rooms){
@@ -172,7 +172,7 @@ class CampusMap {
     const photos=['reading','diner','roof','atrium','park','plant','museum','lecture','stage','start','librarylift','water','labs2','panorama'];
     this.entries.forEach((a,i)=>{
       const b=document.createElement('button');b.className='placeBtn';b.dataset.i=i;
-      b.innerHTML=(photos.includes(a.id)?'<img alt="" loading="lazy" src="views/'+a.id+'.jpg?v=1.4.0">':'<i>'+icon(a.room?'door':a.fly?'fly':/low|lift/.test(a.id)?'lift':'here')+'</i>')+
+      b.innerHTML=(photos.includes(a.id)?'<img alt="" loading="lazy" src="views/'+a.id+'.jpg?v=1.4.1">':'<i>'+icon(a.room?'door':a.fly?'fly':/low|lift/.test(a.id)?'lift':'here')+'</i>')+
         '<span>'+esc(this.name(a))+'<small>'+esc(this.detail(a))+'</small></span>'+icon('skip');
       b.addEventListener('click',()=>{this.select(a);$('#search').blur()});
       listing.appendChild(b);
@@ -216,7 +216,7 @@ class CampusMap {
     if(Math.abs(a)>400||Math.abs(b)>400)return;
     if(!this.s){this.scale(1.8,x,y);return}
     this.choiceLevel=this.level;
-    this.choice={id:'custom',p:[a,this.floorMeta?.[this.level]?.[5]??this.s[1],b],key:this.level,title:dict.pinned,sub:[this.level.replace('_',' · '),this.level.replace('_',' · ')]};
+    this.choice={id:'custom',p:[a,this.floorMeta?.[this.level]?.[5]??this.s[1],b],key:this.level,title:dict.pinned,sub:Array(3).fill(this.level.replace('_',' · '))};
     this.updateChoice();this.info();this.draw();
   }
   pin(){

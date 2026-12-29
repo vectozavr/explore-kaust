@@ -1,6 +1,6 @@
 'use strict';
 const $=selector=>document.querySelector(selector),$$=selector=>Array.from(document.querySelectorAll(selector));
-const icon=id=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-'+id+'"></use></svg>';
+const icon=id=>'<svg class="ico i-'+id+'" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-'+id+'"></use></svg>';
 const esc=str=>String(str??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function store(pref){
   try{
@@ -13,7 +13,8 @@ class Tour {
     this.mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1;
     this.layer='';this.stack=[];this.screen='home';this.first=true;this.s=null;this.planned=null;
     const saved=store();
-    this.lang=saved.lang===1?1:0;
+    // English unless the visitor has picked another language in the menu.
+    this.lang=this.column(saved.language);
     this.preferences={
       quality:[0,1,2].includes(saved.quality)?saved.quality:(this.mobile?0:1),
       sound:saved.sound!==false,evening:saved.evening===true, stable:saved.stable!==false,auto:saved.auto!==false,
@@ -33,8 +34,10 @@ class Tour {
     this.interval=setInterval(()=>this.loadMeter(),110);
   }
   t(k){return dict[k]?.[this.lang]??k}
-  local(s){return this.lang?s:english(s)}
-  save(){store({...this.preferences,lang:this.lang})}
+  local(s){return [english,x=>x,arabicName][this.lang](s)}
+  column(code){return (LANGUAGES.find(l=>l[0]===code)||LANGUAGES[0])[3]}
+  get language(){return LANGUAGES.find(l=>l[3]===this.lang)}
+  save(){store({...this.preferences,language:this.language[0]})}
   render(node,html){
     if(node.rendered!==html){node.rendered=html;node.innerHTML=html}
   }
@@ -48,21 +51,31 @@ class Tour {
     const dest=this.byId?.[id];
     button.dataset.go=id;
     button.querySelector('span').textContent=id==='water'?this.t('explore'):dest.title[this.lang];
-    const symbol=button.querySelector('svg');
-    if(symbol)symbol.outerHTML=icon(dest?.fly===false?'walk':'fly');
   }
   locale(){
-    document.documentElement.lang=this.lang?'ru':'en';
+    const [code,,short]=this.language;
+    document.documentElement.lang=code;document.documentElement.dir=code==='ar'?'rtl':'ltr';
     $$('[data-i]').forEach(i=>{i.outerHTML=icon(i.dataset.i)});
     $$('[data-t]').forEach(el=>el.textContent=this.t(el.dataset.t));
     $$('[data-tip]').forEach(el=>this.label(el,el.dataset.tip));
-    $$('.locale').forEach(el=>el.textContent=this.lang?'RU':'EN');
+    $$('.locale').forEach(el=>el.textContent=short);
     $$('[data-do=lang]').forEach(b=>this.label(b,'locale'));
+    this.languages(false);
     $$('.sound').forEach(b=>{const k=this.preferences.sound?'sound':'muted';this.render(b,icon(k));this.label(b,k)});
     this.daylight();
-    $('#picks').innerHTML=['reading','diner','park'].map(k=>'<button class="pick" data-go="'+k+'"><img src="views/'+k+'.jpg?v=1.4.0" alt="">'+icon('northeast')+'<span>'+this.t(k)+'</span></button>').join('');
+    $('#picks').innerHTML=['reading','diner','park'].map(k=>'<button class="pick" data-go="'+k+'"><img src="views/'+k+'.jpg?v=1.4.1" alt="">'+icon('northeast')+'<span>'+this.t(k)+'</span></button>').join('');
     this.suggest();
     if(this.s)this.state(this.s);
+  }
+  languages(open){
+    const list=$('#languages');
+    list.innerHTML=LANGUAGES.map(l=>'<button data-lang="'+l[0]+'" lang="'+l[0]+'" aria-pressed="'+(l[3]===this.lang)+'">'+l[1]+'</button>').join('');
+    list.hidden=!open;$('.lang').setAttribute('aria-expanded',open);
+  }
+  speak(code){
+    this.lang=this.column(code);this.save();this.locale();
+    this.address(this.screen==='play'?this.rt.current:this.suggested);
+    if(this.layer==='settings')this.dialog('settings');
   }
   daylight(){
     const on=this.preferences.evening;
@@ -71,11 +84,12 @@ class Tour {
   async prepare(){
     if(location.protocol==='file:'){this.fault('secure');return}
     try{
-      this.data=await fetchJSON('directory.json?v=1.4.0');
+      this.data=await fetchJSON('directory.json?v=1.4.1');
+      for(const a of this.data.places)[a.title[2],a.sub[2]]=arabicPlaces[a.id]||[a.title[0],a.sub[0]];
       this.byId=Object.fromEntries(this.data.places.map(a=>[a.id,a]));
       const params=new URLSearchParams(location.search);
       if(params.has('lang')){
-        this.lang=params.get('lang')==='ru'?1:0;
+        this.lang=this.column(params.get('lang'));
         this.locale();
       }
       const start=params.get('place');
@@ -86,6 +100,7 @@ class Tour {
   handler(){
     document.addEventListener('click',e=>{
       const b=e.target.closest('button');
+      if(!$('#languages').hidden&&b?.dataset.do!=='lang')this.languages(false);
       if(!b){
         if(e.target===$('#overlay')&&this.layer!=='fault')this.back();
         return;
@@ -95,7 +110,8 @@ class Tour {
           (e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents||
            (!e.pointerType&&performance.now()-this.input.modePointer<1000)))return;
       const d=b.dataset;
-      if(d.go)this.go(d.go);
+      if(d.lang)this.speak(d.lang);
+      else if(d.go)this.go(d.go);
       else if(d.do)this.do(d.do);
       else if(d.filter)this.map.filterBy(d.filter);
       else if(d.level!==undefined)this.map.setLevel(d.level);
@@ -114,6 +130,7 @@ class Tour {
       this.rt.adjust();
     });
     document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&!$('#languages').hidden){this.languages(false);$('.lang').focus();return}
       if(e.key!=='Tab'||!this.layer)return;
       const controls=$$(this.layer==='map'?'#directory button,#directory input':'#dialog button,#dialog input,#dialog a').filter(b=>!b.hidden&&!b.disabled&&b.getClientRects().length);
       if(!controls.length)return;
@@ -170,7 +187,7 @@ class Tour {
       const address=new URL(location.href);
       if(place)address.searchParams.set('place',place);
       else address.searchParams.delete('place');
-      if(address.searchParams.has('lang'))address.searchParams.set('lang',this.lang?'ru':'en');
+      if(address.searchParams.has('lang'))address.searchParams.set('lang',this.language[0]);
       history.replaceState(history.state,'',address);
     }catch(_){}
   }
@@ -255,7 +272,7 @@ class Tour {
         }else location.reload();
         break;
       case 'use':this.rt.action('use');break;
-      case 'lang':this.lang=1-this.lang;this.save();this.locale();this.address(this.screen==='play'?this.rt.current:this.suggested);if(this.layer==='settings')this.dialog('settings');break;
+      case 'lang':this.languages($('#languages').hidden);break;
       case 'sound':p.sound=!p.sound;this.save();this.rt.action('mute',!p.sound);this.locale();if(this.layer==='settings')this.dialog(this.layer);break;
       case 'motion':this.rt.action('fly');break;
       case 'evening':
@@ -307,7 +324,7 @@ class Tour {
     if(mark.length){
       const delta=mark[2]-s[1];const floor=mark[4]?.split('_')[1];
       const sign=floor?(delta>2.5?' ↑ ':delta< -2.5?' ↓ ':' · ')+floor:'';
-      this.render(target,icon('here')+esc(this.local(mark[3])+sign+' · '+Math.round(mark[5])+' '+this.t('m'))+icon('close'));
+      this.render(target,icon('here')+esc(this.local(mark[3]))+'<bdi dir="ltr">'+esc(sign+' · '+Math.round(mark[5])+' '+this.t('m'))+'</bdi>'+icon('close'));
       target.title=this.t(s[14].length>1?'walkPath':'direct')+' · '+this.t('remove');
     }else this.render(target,'');
     $('#wait-tile').classList.toggle('show',s[16]);
@@ -349,11 +366,11 @@ class Tour {
       body='<h3>'+t('detail')+'</h3><div class="band">'+t('quality').map((l,i)=>option('quality',i,l,data.quality===i)).join('')+'</div>'+
         '<p class="caption">'+t('graphicsHelp')+'</p>'+toggle('adaptive','auto',data.auto)+toggle('steady','stable',data.stable)+toggle('audio','sound',data.sound)+
         '<label class="row"><span>'+t('sensitivity')+'</span><input id="sensitivity" type="range" min=".4" max="2" step=".1" value="'+data.sense+'"></label>'+
-        toggle('stats','stats',this.rt.statsOn)+row('lang','globe','locale')+(document.fullscreenEnabled?row('fullscreen','expand',document.fullscreenElement?'shrink':'fullscreen'):'')+
+        toggle('stats','stats',this.rt.statsOn)+'<h3>'+t('locale')+'</h3><div class="band">'+LANGUAGES.map(l=>'<button class="option'+(l[3]===this.lang?' selected':'')+'" data-lang="'+l[0]+'" lang="'+l[0]+'" aria-pressed="'+(l[3]===this.lang)+'">'+l[1]+'</button>').join('')+'</div>'+(document.fullscreenEnabled?row('fullscreen','expand',document.fullscreenElement?'shrink':'fullscreen'):'')+
         primary('back',null,'back');
     }else if(layer==='about'){
       title=t('dataTitle');
-      body='<img alt="" src="views/park.jpg?v=1.4.0"><p>'+t('data')+'</p><p>'+t('disclaimer')+'</p>'+
+      body='<img alt="" src="views/park.jpg?v=1.4.1"><p>'+t('data')+'</p><p>'+t('disclaimer')+'</p>'+
         '<p class="caption">Godot 4.8 · WebGL 2 · WebAssembly</p><div class="links">'+[['credits.txt',t('notes')],['Godot-LICENSE.txt','Godot'],['Manrope-OFL.txt','Manrope'],['Arabic-OFL.txt','Noto Sans Arabic']].map(a=>'<a target="_blank" rel="noopener" href="'+a[0]+'">'+a[1]+'</a>').join('')+'</div>';
     }else if(layer==='help'){
       title=t('guide');
@@ -363,7 +380,7 @@ class Tour {
     }else if(layer==='panel'){
       title=t('level');
       const car=this.car;
-      body='<p>'+esc(car.code)+'   ·   '+esc(this.appBuilding(car.code.split('-')[0]))+'</p><div class="slot">'+[...car.options].reverse().map(r=>
+      body='<p>'+esc(car.code)+'   ·   '+esc(this.local(this.appBuilding(car.code.split('-')[0])))+'</p><div class="slot">'+[...car.options].reverse().map(r=>
         '<button class="floor'+(car.here===r[0]?' selected':'')+'" data-floor="'+r[0]+'"><b>L'+r[0]+'</b><span>'+esc(this.local(r[1]))+'</span>'+(r[0]===car.here?'<small>'+t('here')+'</small>':'')+'</button>').join('')+'</div>';
     }else if(layer==='fault'){
       title=t('error');body='<p>'+t(this.reason)+'</p>'+primary('retry',null,this.reason==='network'?'retry':'reload');

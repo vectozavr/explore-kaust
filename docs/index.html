@@ -9,14 +9,15 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="Manrope.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="harbour.jpg" as="image">
-<link rel="stylesheet" href="style.css?v=1.4.0">
-<script defer src="unpack.js?v=1.4.0"></script>
-<script defer src="stream.js?v=1.4.0"></script>
-<script defer src="runtime.js?v=1.4.0"></script>
-<script defer src="text.js?v=1.4.0"></script>
-<script defer src="input.js?v=1.4.0"></script>
-<script defer src="map.js?v=1.4.0"></script>
-<script defer src="app.js?v=1.4.0"></script>
+<link rel="stylesheet" href="style.css?v=1.4.1">
+<script defer src="unpack.js?v=1.4.1"></script>
+<script defer src="stream.js?v=1.4.1"></script>
+<script defer src="runtime.js?v=1.4.1"></script>
+<script defer src="text.js?v=1.4.1"></script>
+<script defer src="arabic.js?v=1.4.1"></script>
+<script defer src="input.js?v=1.4.1"></script>
+<script defer src="map.js?v=1.4.1"></script>
+<script defer src="app.js?v=1.4.1"></script>
 </head>
 <body data-screen="home">
 <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -59,7 +60,7 @@
 <span>Campus Explorer</span>
 </div>
 <nav class="actions">
-<button data-do="lang" class="glass lang"><i data-i="globe"></i><span class="locale">EN</span></button>
+<div class="tongue"><button data-do="lang" class="glass lang" aria-haspopup="true" aria-expanded="false"><i data-i="globe"></i><span class="locale">EN</span></button><div id="languages" hidden></div></div>
 <button data-do="sound" class="glass round sound"></button>
 <button data-do="settings" class="glass round" data-tip="settings"><i data-i="settings"></i></button>
 </nav>
@@ -70,7 +71,7 @@
 <h1>KAUST</h1>
 <p data-t="subtitle"></p>
 <div class="joins">
-<button class="mainbtn" data-go="water"><i data-i="fly"></i><span data-t="explore"></span></button>
+<button class="mainbtn" data-go="water"><i data-i="walk"></i><span data-t="explore"></span></button>
 </div>
 </div>
 <div class="featured">
@@ -87,13 +88,13 @@
 <div class="progress">
 <div class="eyebrow"><i data-i="here"></i><span id="load-place"></span></div>
 <h2 id="load-title"></h2><div class="bar"><div id="bar-level"></div></div>
-<div class="meter"><span id="transit"></span><span id="amount"></span></div>
+<div class="meter"><span id="transit"></span><span id="amount" dir="ltr"></span></div>
 <p id="load-hint"></p>
 </div>
 </section>
 
 <section id="hud">
-<div id="where"><span id="floor-tag"></span><span id="area"></span><span id="room"></span></div>
+<div id="where"><span id="floor-tag" dir="ltr"></span><span id="area"></span><span id="room"></span></div>
 <nav class="playtools">
 <button class="hudbtn" data-do="motion" id="motion"></button>
 <button class="hudbtn daylight" data-do="evening"></button>
@@ -104,7 +105,7 @@
 <button id="use" data-do="use"></button>
 <button id="mini" data-do="map" data-tip="map"><canvas id="radar"></canvas><span>M</span></button>
 <button id="target" data-do="clear"></button>
-<div id="lift-status"></div>
+<div id="lift-status" dir="ltr"></div>
 <div id="tip" aria-live="polite"></div>
 <div id="wait-tile" data-t="waiting"></div>
 <div id="hotkeys"></div>
