@@ -172,7 +172,7 @@ class CampusMap {
     const photos=['reading','diner','roof','atrium','park','plant','museum','lecture','stage','start','librarylift','water','labs2','panorama'];
     this.entries.forEach((a,i)=>{
       const b=document.createElement('button');b.className='placeBtn';b.dataset.i=i;
-      b.innerHTML=(photos.includes(a.id)?'<img alt="" loading="lazy" src="views/'+a.id+'.jpg?v=1.3.0">':'<i>'+icon(a.room?'door':a.fly?'fly':/low|lift/.test(a.id)?'lift':'here')+'</i>')+
+      b.innerHTML=(photos.includes(a.id)?'<img alt="" loading="lazy" src="views/'+a.id+'.jpg?v=1.4.0">':'<i>'+icon(a.room?'door':a.fly?'fly':/low|lift/.test(a.id)?'lift':'here')+'</i>')+
         '<span>'+esc(this.name(a))+'<small>'+esc(this.detail(a))+'</small></span>'+icon('skip');
       b.addEventListener('click',()=>{this.select(a);$('#search').blur()});
       listing.appendChild(b);

@@ -9,6 +9,7 @@ const dict={
   about:['About the model','Об этой модели'],places:['Explore campus','Карта кампуса'],map:['Campus map','Карта кампуса'],
   place:['Select a destination','Выбери место'],back:['Back','Назад'],home:['Start screen','К началу'],retry:['Try again','Повторить'],
   locale:['Switch to Russian','Switch to English'],sound:['Sound on','Звук включён'],muted:['Sound off','Звук выключен'],
+  toEvening:['Evening light','Вечерний свет'],toDay:['Daylight','Дневной свет'],day:['Day','День'],night:['Evening','Вечер'],
   walkmode:['Land and walk','Перейти на ходьбу'],flymode:['Take off','Взлететь'],
   walking:['Walking','Пешком'],flying:['Free flight','Свободный полёт'],
   jumpUp:['Jump','Прыжок'],rise:['Fly up','Вверх'],down:['Fly down','Вниз'],
@@ -52,7 +53,7 @@ const dict={
   dataTitle:['About this campus','О модели кампуса'],
   data:['Explore the academic campus of King Abdullah University of Science and Technology in Thuwal. This independent model by Ivan Ilin was created using publicly available plans, photos and maps.','Виртуальная прогулка по академической части Университета науки и технологий имени короля Абдаллы в Тувале. Иван Ильин создал независимую модель по открытым планам, фотографиям и картам.'],
   disclaimer:['The reconstruction includes approximate room layouts and furnishings. For travel, access or directions on site, use official KAUST information.','Планы помещений и обстановка восстановлены приближённо. Для поездок, доступа и навигации на месте используй официальную информацию KAUST.'],
-  notes:['Project notes','О проекте'],licenses:['Licences','Лицензии'],graphicsHelp:['All modes use baked afternoon light. Higher settings sharpen reflections and distant detail. Automatic resolution helps keep motion smooth.','Во всех режимах свет рассчитан заранее. На высоких настройках лучше видны отражения и дальние детали. Авторазрешение помогает сохранить плавность.'],
+  notes:['Project notes','О проекте'],licenses:['Licences','Лицензии'],graphicsHelp:['Higher settings sharpen reflections and distant detail. Automatic resolution helps keep motion smooth.','На высоких настройках лучше видны отражения и дальние детали. Авторазрешение помогает сохранить плавность.'],
   ifOffline:['Back online','Сеть доступна'],jumpBtn:['Jump','Прыгнуть'],descend:['Descend','Снизиться'],crouch:['Crouch','Пригнуться'],mouse:['Click to look around · Esc releases the cursor','Клик — осмотр мышью · Esc — освободить курсор'],
   drag:['Drag to look around','Осматривайся, удерживая кнопку мыши'],
   view:['Open place','Выбрать место'],pinNeeded:['Start a visit to set a pin','Начни прогулку для установки метки'],
@@ -64,6 +65,7 @@ const keysHelp=[
  ['Space','Jump or climb in flight','Прыжок или взлёт'],['Q','Descend in flight','Снижение'],['F','Fly through walls or land and walk','Полёт сквозь стены или ходьба'],
  ['C','Crouch in narrow spaces','Пригнуться в узком проходе'],['M','Map, places and rooms','Карта, места и комнаты'],
  ['L','Find a lift or open the cabin panel','Лифт или выбор этажа'],['Shift L','Route to KAUST Diner','Маршрут в KAUST Diner'],['H','Hide or show controls','Скрыть или показать интерфейс'],
+ ['T','Switch between day and evening','День или вечер'],
  ['Esc','Release mouse or open menu','Освободить курсор или открыть меню']
 ];
 const localNames={

@@ -49,8 +49,8 @@ Web adaptation
 
 The WebGL 2 edition runs the Godot player in WebAssembly. The web build
 streams the original model in layers of detail. Distant foliage and solar
-arrays have simplified geometry. Afternoon light, shade and reflected light
-are precomputed. Nearby contact shadows stream with the geometry. Ordinary
+arrays have simplified geometry. Daylight, evening lamps, shade and
+reflected light are precomputed. Nearby contact shadows stream with the geometry. Ordinary
 doors stay open. Floor plans and room labels are
 derived from the model. These locations are for exploration only.
 

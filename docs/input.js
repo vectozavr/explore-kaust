@@ -164,7 +164,7 @@ class TourInput {
     if(!this.playing())return;
     if(e.ctrlKey&&c!=='ControlLeft')return;
     const physical=['KeyA','KeyD','KeyW','KeyS','KeyC','Space','ShiftLeft','ShiftRight','KeyQ','ControlLeft'];
-    const motion={KeyE:'use',KeyF:'motion',KeyL:e.shiftKey?'diner':'lift',KeyM:'map',KeyH:'photo',KeyP:'menu',KeyR:'reset',KeyK:'sound',Slash:'help',F1:'help',F3:'stats'}[c];
+    const motion={KeyE:'use',KeyF:'motion',KeyL:e.shiftKey?'diner':'lift',KeyM:'map',KeyH:'photo',KeyP:'menu',KeyR:'reset',KeyK:'sound',KeyT:'evening',Slash:'help',F1:'help',F3:'stats'}[c];
     if(physical.includes(c)||motion||c==='KeyZ'||c==='Tab'){
       e.preventDefault();e.stopPropagation();
       if(e.repeat)return;

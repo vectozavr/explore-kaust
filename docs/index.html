@@ -9,14 +9,14 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="Manrope.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="harbour.jpg" as="image">
-<link rel="stylesheet" href="style.css?v=1.3.0">
-<script defer src="unpack.js?v=1.3.0"></script>
-<script defer src="stream.js?v=1.3.0"></script>
-<script defer src="runtime.js?v=1.3.0"></script>
-<script defer src="text.js?v=1.3.0"></script>
-<script defer src="input.js?v=1.3.0"></script>
-<script defer src="map.js?v=1.3.0"></script>
-<script defer src="app.js?v=1.3.0"></script>
+<link rel="stylesheet" href="style.css?v=1.4.0">
+<script defer src="unpack.js?v=1.4.0"></script>
+<script defer src="stream.js?v=1.4.0"></script>
+<script defer src="runtime.js?v=1.4.0"></script>
+<script defer src="text.js?v=1.4.0"></script>
+<script defer src="input.js?v=1.4.0"></script>
+<script defer src="map.js?v=1.4.0"></script>
+<script defer src="app.js?v=1.4.0"></script>
 </head>
 <body data-screen="home">
 <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -40,6 +40,8 @@
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.1"/><path d="m16 16 5 5"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
 <symbol id="i-lift" viewBox="0 0 24 24"><rect x="3.5" y="3" width="17" height="18" rx="2"/><path d="m8.7 10 3.3-3.4 3.3 3.4M8.7 14l3.3 3.4 3.3-3.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.6 14.6A8.3 8.3 0 0 1 9.4 4.4a8.3 8.3 0 1 0 10.2 10.2Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.2m0 14.4v2.2M2.6 12h2.2m14.4 0h2.2M5.4 5.4l1.5 1.5m10.2 10.2 1.5 1.5m0-13.2-1.5 1.5M6.9 17.1l-1.5 1.5"/></symbol>
 <symbol id="i-focus" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="3.7"/></symbol>
 <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3.5 9V3.5H9m6 0h5.5V9m0 6v5.5H15m-6 0H3.5V15"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M6.6 4.1v15.8L20 12z"/></symbol>
@@ -94,6 +96,7 @@
 <div id="where"><span id="floor-tag"></span><span id="area"></span><span id="room"></span></div>
 <nav class="playtools">
 <button class="hudbtn" data-do="motion" id="motion"></button>
+<button class="hudbtn daylight" data-do="evening"></button>
 <button class="hudbtn launch" data-do="map" data-tip="map"><i data-i="map"></i></button>
 <button class="hudbtn" data-do="menu" data-tip="menu"><i data-i="menu"></i></button>
 </nav>

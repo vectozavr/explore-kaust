@@ -16,7 +16,7 @@ class Tour {
     this.lang=saved.lang===1?1:0;
     this.preferences={
       quality:[0,1,2].includes(saved.quality)?saved.quality:(this.mobile?0:1),
-      sound:saved.sound!==false, stable:saved.stable!==false,auto:saved.auto!==false,
+      sound:saved.sound!==false,evening:saved.evening===true, stable:saved.stable!==false,auto:saved.auto!==false,
       sense:Math.min(2,Math.max(.4,Number(saved.sense)||1))
     };
     this.rt=new Visitor(this,this.preferences);
@@ -59,14 +59,19 @@ class Tour {
     $$('.locale').forEach(el=>el.textContent=this.lang?'RU':'EN');
     $$('[data-do=lang]').forEach(b=>this.label(b,'locale'));
     $$('.sound').forEach(b=>{const k=this.preferences.sound?'sound':'muted';this.render(b,icon(k));this.label(b,k)});
-    $('#picks').innerHTML=['reading','diner','park'].map(k=>'<button class="pick" data-go="'+k+'"><img src="views/'+k+'.jpg?v=1.3.0" alt="">'+icon('northeast')+'<span>'+this.t(k)+'</span></button>').join('');
+    this.daylight();
+    $('#picks').innerHTML=['reading','diner','park'].map(k=>'<button class="pick" data-go="'+k+'"><img src="views/'+k+'.jpg?v=1.4.0" alt="">'+icon('northeast')+'<span>'+this.t(k)+'</span></button>').join('');
     this.suggest();
     if(this.s)this.state(this.s);
+  }
+  daylight(){
+    const on=this.preferences.evening;
+    $$('.daylight').forEach(b=>{this.render(b,icon(on?'sun':'moon'));this.label(b,on?'toDay':'toEvening')});
   }
   async prepare(){
     if(location.protocol==='file:'){this.fault('secure');return}
     try{
-      this.data=await fetchJSON('directory.json?v=1.3.0');
+      this.data=await fetchJSON('directory.json?v=1.4.0');
       this.byId=Object.fromEntries(this.data.places.map(a=>[a.id,a]));
       const params=new URLSearchParams(location.search);
       if(params.has('lang')){
@@ -253,6 +258,9 @@ class Tour {
       case 'lang':this.lang=1-this.lang;this.save();this.locale();this.address(this.screen==='play'?this.rt.current:this.suggested);if(this.layer==='settings')this.dialog('settings');break;
       case 'sound':p.sound=!p.sound;this.save();this.rt.action('mute',!p.sound);this.locale();if(this.layer==='settings')this.dialog(this.layer);break;
       case 'motion':this.rt.action('fly');break;
+      case 'evening':
+        this.preferences.evening=!this.preferences.evening;
+        this.rt.action('evening',this.preferences.evening);this.daylight();this.save();break;
       case 'pin':this.map.pin();break;
       case 'clear':this.rt.action('clear');if(this.layer)this.resume();break;
       case 'plus':this.map.scale(1.6);break;
@@ -306,7 +314,7 @@ class Tour {
     const down=$('#touchbuttons [data-pad="KeyQ"]');if(down.hidden!==(mode===0))down.hidden=mode===0;
     const hot=(key,cmd,text)=>'<button data-do="'+cmd+'"><kbd>'+key+'</kbd>'+this.t(text)+'</button>';
     let hints=car[6]?hot('L','lift','level'):hot('F','motion',mode?'walkmode':'flymode')+(mode?'':hot('L','lift','lift'));
-    hints+=hot('Esc','menu','menu');
+    hints+=hot('T','evening',this.preferences.evening?'day':'night')+hot('Esc','menu','menu');
     this.render($('#hotkeys'),hints);
     if(last&&last[6]!==mode&&!this.rt.loading&&!this.layer&&Math.abs(last[0]-s[0])<5){
       this.note(this.t(mode?'flying':'walking'),1.4);
@@ -345,7 +353,7 @@ class Tour {
         primary('back',null,'back');
     }else if(layer==='about'){
       title=t('dataTitle');
-      body='<img alt="" src="views/park.jpg?v=1.3.0"><p>'+t('data')+'</p><p>'+t('disclaimer')+'</p>'+
+      body='<img alt="" src="views/park.jpg?v=1.4.0"><p>'+t('data')+'</p><p>'+t('disclaimer')+'</p>'+
         '<p class="caption">Godot 4.8 · WebGL 2 · WebAssembly</p><div class="links">'+[['credits.txt',t('notes')],['Godot-LICENSE.txt','Godot'],['Manrope-OFL.txt','Manrope'],['Arabic-OFL.txt','Noto Sans Arabic']].map(a=>'<a target="_blank" rel="noopener" href="'+a[0]+'">'+a[1]+'</a>').join('')+'</div>';
     }else if(layer==='help'){
       title=t('guide');
