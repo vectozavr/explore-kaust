@@ -8,7 +8,7 @@ An independent 3D reconstruction of the academic campus in Thuwal, Saudi Arabia.
 
 ## Walk through the campus
 
-**[Open the 3D campus tour](https://vectozavr.github.io/explore-kaust/)** · [Русская версия](https://vectozavr.github.io/explore-kaust/?lang=ru)
+**[Open the 3D campus tour](https://vectozavr.github.io/explore-kaust/)**
 
 Walk through the library, ride a lift down to KAUST Diner, or fly over the Red Sea waterfront.
 
