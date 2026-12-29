@@ -88,6 +88,9 @@ class Districts {
       };
     }catch(_){this.useMainThread()}
     this.types=[];
+    // The Beacon is visible from inside B12, almost 820 m away. Pin the
+    // lighthouse and breakwater only, without streaming the whole coast.
+    this.beacon=new Uint8Array(rows.length);
     // Hot-loop copy of the band and six bounds in a contiguous array.
     this.boxes=new Float64Array(rows.length*7);
     for(let n=0;n<rows.length;n++){
@@ -95,6 +98,7 @@ class Districts {
       const [h,k]=r;
       for(let j=2;j<8;j++)r[j]/=10;
       for(let j=1;j<8;j++)this.boxes[n*7+j-1]=r[j];
+      if((k===0||k===11)&&r[2]<-900&&r[5]>-953&&r[4]<55&&r[7]>9)this.beacon[n]=1;
       if(!this.types[k])this.types[k]=[];
       this.types[k].push(n);
     }
@@ -162,7 +166,8 @@ class Districts {
     for(let id=0;id<rows.length;id++){
       const j=id*7,k=boxes[j];
       if(k===-2)continue;
-      if(k>=0){
+      const landmark=this.beacon[id]===1;
+      if(k>=0&&!landmark){
         const e=radius[k];
         if(boxes[j+1]-x>e||x-boxes[j+4]>e||
            boxes[j+3]-z>e||z-boxes[j+6]>e||
@@ -171,8 +176,8 @@ class Districts {
       const r=rows[id];
       const d=k===-1?0:this.dist(id,x,y,z),physics=k===12;
       const loaded=this.onstage.has(id);
-      let req=k===-1||d<=floor[k];
-      let want=k===-1||d<=ranges[k]||req;
+      let req=k===-1||d<=floor[k]||(landmark&&x< -55&&Math.abs(z)<160&&this.look[0]<-.28);
+      let want=k===-1||landmark||d<=ranges[k]||req;
       let ahead=d;
       if(physics&&!this.loading&&d<110&&v>1.5){
         // Fast sweeps need the path ahead including the option to descend.
@@ -189,7 +194,7 @@ class Districts {
         const a=(r[2]+r[5])*.5-x,b=(r[3]+r[6])*.5-y,c=(r[4]+r[7])*.5-z;
         side=(a*this.look[0]+b*this.look[1]+c*this.look[2])/Math.max(1,Math.sqrt(a*a+b*b+c*c));
         if(this.loading&&req&&(k===0||k===1||k===11)&&side<-.25&&d>27)req=false;
-        if(k===11 && !loaded && side<-.25 && d>72 && !req)continue;
+        if(k===11 && !landmark && !loaded && side<-.25 && d>72 && !req)continue;
       }
       needed.add(id);
       if(physics && !loaded && d<8)safety.push(id);
@@ -435,5 +440,83 @@ class Districts {
   }
   obsolete(){
     return this.trash.length?JSON.stringify(this.trash.splice(0,128)):'';
+  }
+}
+
+// Baked ambient contact pages. These must never block navigation or starve
+// the physics fetches. The global probe field also works without this cache.
+class LightPages {
+  constructor(rows) {
+    this.rows=rows||[];
+    this.queue=[];
+    this.ready=new Map();
+    this.here=[];
+    this.want=new Map();
+    this.inflight=new Set();
+    this.retry=new Map();
+    this.cache=new Map();
+    this.available=Array(27).fill(-1);
+    this.current=-1;
+    this.delivered=0;
+    this.bytes=0;
+    this.last=0;
+  }
+  locate(x,height,z) {
+    const a=x+224,b=352-z,c=height+3.615;
+    if((a-this.here[0])**2+(b-this.here[1])**2+(c-this.here[2])**2<3&&performance.now()-this.last<1800)return;
+    this.here=[a,b,c];this.last=performance.now();
+    const want=new Map();
+    for(let i=Math.floor((a-23)/32);i<=Math.floor((a+23)/32);i++)
+    for(let j=Math.floor((b-23)/32);j<=Math.floor((b+23)/32);j++)
+    for(let k=Math.floor((c-13)/16);k<=Math.floor((c+13)/16);k++){
+      if(i<0||j<0||k<0||i>=15||j>=22||k>=3)continue;
+      const id=i+15*j+330*k,slot=i%3+3*(j%3)+9*k;
+      if(!this.rows[id]||this.available[slot]===id)continue;
+      const dx=Math.max(Math.abs(a-32*i-16)-16,0),dy=Math.max(Math.abs(b-32*j-16)-16,0);
+      const dh=Math.max(Math.abs(c-16*k-8)-8,0);
+      const d=Math.hypot(dx,dy,dh*1.55);
+      if(d>23)continue;
+      want.set(id,{slot,d});
+    }
+    this.want=want;
+    for(const key of this.ready.keys())if(!want.has(key))this.ready.delete(key);
+    this.queue=Array.from(want.keys()).filter(id=>!this.ready.has(id)&&!this.inflight.has(id)).sort((a,b)=>want.get(a).d-want.get(b).d);
+    this.pump();
+  }
+  pump(){
+    while(this.queue.length&&this.inflight.size<2){
+      const id=this.queue.shift();
+      if(this.cache.has(id)){this.ready.set(id,this.cache.get(id));continue}
+      if(this.retry.get(id)>performance.now())continue;
+      const [key,n]=this.rows[id];
+      this.inflight.add(id);
+      readNet('world/light-'+key+'.bin',n).then(bytes=>{
+        if(this.want.has(id))this.ready.set(id,bytes);
+        this.cache.set(id,bytes);
+        this.bytes+=n;
+        if(this.cache.size>35)this.cache.delete(this.cache.keys().next().value);
+      }).catch(()=>{this.retry.set(id,performance.now()+5000)}).finally(()=>{
+        this.inflight.delete(id);
+        this.pump();
+      });
+    }
+  }
+  next(){
+    if(!this.ready.size)return -1;
+    let pick=-1,near=Infinity;
+    for(const id of this.ready.keys()){
+      const d=this.want.get(id)?.d;
+      if(d<near){pick=id;near=d}
+    }
+    this.current=pick;
+    return pick;
+  }
+  pop(){
+    const id=this.current;
+    const tile=this.ready.get(id);
+    this.ready.delete(id);
+    this.available[this.want.get(id).slot]=id;
+    this.delivered++;
+    return tile;
   }
 }

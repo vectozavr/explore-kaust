@@ -49,8 +49,9 @@ Web adaptation
 
 The WebGL 2 edition runs the Godot player in WebAssembly. The web build
 streams the original model in layers of detail. Distant foliage and solar
-arrays have simplified geometry. Shadows, glass, water and material detail
-are adapted for the Compatibility renderer. Floor plans and room labels are
+arrays have simplified geometry. Afternoon light, shade and reflected light
+are precomputed. Nearby contact shadows stream with the geometry. Ordinary
+doors stay open. Floor plans and room labels are
 derived from the model. These locations are for exploration only.
 
 The single-threaded Godot 4.8 web loader assembles the compressed engine

@@ -9,20 +9,20 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="Manrope.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="harbour.jpg" as="image">
-<link rel="stylesheet" href="style.css">
-<script defer src="unpack.js"></script>
-<script defer src="stream.js"></script>
-<script defer src="runtime.js"></script>
-<script defer src="text.js"></script>
-<script defer src="input.js"></script>
-<script defer src="map.js"></script>
-<script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=1.3.0">
+<script defer src="unpack.js?v=1.3.0"></script>
+<script defer src="stream.js?v=1.3.0"></script>
+<script defer src="runtime.js?v=1.3.0"></script>
+<script defer src="text.js?v=1.3.0"></script>
+<script defer src="input.js?v=1.3.0"></script>
+<script defer src="map.js?v=1.3.0"></script>
+<script defer src="app.js?v=1.3.0"></script>
 </head>
 <body data-screen="home">
 <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-door" viewBox="0 0 24 24"><path d="M4 20V4h12v16M2 20h19M11 12h2m3-8 4 2v14"/></symbol>
 <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13.5" cy="4.1" r="1.8"/><path d="m5 13 2.1-4.3L12 7l2.4 3.8 4.7 1.5m-7.5-4.7-1.5 6.1 4.3 2.6 1.6 5.2m-6.2-6.9-1.5 3.8-3.5 3"/></symbol>
 <symbol id="i-fly" viewBox="0 0 24 24"><path d="M3 10.8 21.3 3l-7.8 18-3-7.6zM10.5 13.4 21 3.2"/></symbol>
-<symbol id="i-glide" viewBox="0 0 24 24"><path d="m1.8 6 10.2 3.1L22.2 6 17 14.5 12 17l-5-2.5L1.8 6Zm10.2 3.1V17"/></symbol>
 <symbol id="i-map" viewBox="0 0 24 24"><path d="m2.7 5.9 6.4-2.4L15 6l6.3-2.4v14.5l-6.3 2.4-5.9-2.4-6.4 2.3zm6.4-2.1v14.1M15 6v14.1"/></symbol>
 <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></symbol>
 <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.2 2.1c-1.7 1.2-1.7 1.6-1.7 2.7m0 2.7v.1"/></symbol>
@@ -38,14 +38,10 @@
 <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 12 7 7 7-7m-7 7V4"/></symbol>
 <symbol id="i-center" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m10 7h-3M2 12h3m7 10v-3"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.1"/><path d="m16 16 5 5"/></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 14a9.3 9.3 0 1 1-11-11 8.7 8.7 0 0 0 11 11Z"/></symbol>
-<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9 6.4 6.4m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></symbol>
-<symbol id="i-dusk" viewBox="0 0 24 24"><path d="M2 17h20M5 21h14M6 14a6 6 0 0 1 12 0M12 4V2m-8 5L2.6 5.6M20 7l1.4-1.4"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
 <symbol id="i-lift" viewBox="0 0 24 24"><rect x="3.5" y="3" width="17" height="18" rx="2"/><path d="m8.7 10 3.3-3.4 3.3 3.4M8.7 14l3.3 3.4 3.3-3.4"/></symbol>
 <symbol id="i-focus" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="3.7"/></symbol>
 <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3.5 9V3.5H9m6 0h5.5V9m0 6v5.5H15m-6 0H3.5V15"/></symbol>
-<symbol id="i-door" viewBox="0 0 24 24"><path d="M4 20V4h12v16M2 20h19M11 12h2m3-8 4 2v14"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M6.6 4.1v15.8L20 12z"/></symbol>
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m4 13 8-8 8 8m-8-8v14"/></symbol>
 </svg>
@@ -72,8 +68,7 @@
 <h1>KAUST</h1>
 <p data-t="subtitle"></p>
 <div class="joins">
-<button class="mainbtn" data-go="start"><i data-i="walk"></i><span data-t="walk"></span></button>
-<button class="secondbtn glass" data-go="water"><i data-i="fly"></i><span data-t="air"></span></button>
+<button class="mainbtn" data-go="water"><i data-i="fly"></i><span data-t="explore"></span></button>
 </div>
 </div>
 <div class="featured">
@@ -98,7 +93,7 @@
 <section id="hud">
 <div id="where"><span id="floor-tag"></span><span id="area"></span><span id="room"></span></div>
 <nav class="playtools">
-<button class="hudbtn" data-do="hour" id="hour"></button><button class="hudbtn" data-do="motion" id="motion"></button>
+<button class="hudbtn" data-do="motion" id="motion"></button>
 <button class="hudbtn launch" data-do="map" data-tip="map"><i data-i="map"></i></button>
 <button class="hudbtn" data-do="menu" data-tip="menu"><i data-i="menu"></i></button>
 </nav>
@@ -113,7 +108,6 @@
 <div id="gamepad"><div id="nub"></div></div>
 <div id="swipe"></div>
 <div id="touchbuttons">
-<button class="hudbtn" data-pad="ShiftLeft" data-tip="fast"><i data-i="glide"></i></button>
 <button class="hudbtn" data-pad="Space" data-tip="rise"><i data-i="up"></i></button>
 <button class="hudbtn" data-pad="KeyQ" data-tip="down"><i data-i="down"></i></button>
 </div>

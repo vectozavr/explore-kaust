@@ -17,12 +17,15 @@ class Tour {
     this.preferences={
       quality:[0,1,2].includes(saved.quality)?saved.quality:(this.mobile?0:1),
       sound:saved.sound!==false, stable:saved.stable!==false,auto:saved.auto!==false,
-      sense:Math.min(2,Math.max(.4,Number(saved.sense)||1)),
-      hour:[0,1,2,3].includes(saved.hour)?saved.hour:2
+      sense:Math.min(2,Math.max(.4,Number(saved.sense)||1))
     };
     this.rt=new Visitor(this,this.preferences);
     this.map=new CampusMap(this);
     this.input=new TourInput(this);
+    // One switch for both views. Keep it under the right thumb on a phone.
+    const layout=matchMedia('(pointer:coarse),(any-pointer:coarse)');
+    const arrange=()=>layout.matches?$('#touchbuttons').prepend($('#motion')):$('.playtools').prepend($('#motion'));
+    arrange();layout.addEventListener('change',arrange);
     this.handler();
     this.locale();
     this.ready=this.prepare();
@@ -40,18 +43,13 @@ class Tour {
     b.title=name;b.setAttribute('aria-label',name);
   }
   suggest(){
-    if(!this.suggested)return;
     const button=$('.joins [data-go]');
-    button.dataset.go=this.suggested;
-    const dest=this.byId[this.suggested];
-    button.querySelector('span').textContent=dest.title[this.lang];
-    if(dest.fly){
-      button.querySelector('svg').outerHTML=icon('fly');
-      const alt=$('.joins .secondbtn');
-      alt.dataset.go='start';
-      alt.querySelector('svg').outerHTML=icon('walk');
-      alt.querySelector('span').textContent=this.t('walk');
-    }
+    const id=this.suggested||'water';
+    const dest=this.byId?.[id];
+    button.dataset.go=id;
+    button.querySelector('span').textContent=id==='water'?this.t('explore'):dest.title[this.lang];
+    const symbol=button.querySelector('svg');
+    if(symbol)symbol.outerHTML=icon(dest?.fly===false?'walk':'fly');
   }
   locale(){
     document.documentElement.lang=this.lang?'ru':'en';
@@ -61,14 +59,14 @@ class Tour {
     $$('.locale').forEach(el=>el.textContent=this.lang?'RU':'EN');
     $$('[data-do=lang]').forEach(b=>this.label(b,'locale'));
     $$('.sound').forEach(b=>{const k=this.preferences.sound?'sound':'muted';this.render(b,icon(k));this.label(b,k)});
-    $('#picks').innerHTML=['reading','diner','park'].map(k=>'<button class="pick" data-go="'+k+'"><img src="views/'+k+'.jpg" alt="">'+icon('northeast')+'<span>'+this.t(k)+'</span></button>').join('');
+    $('#picks').innerHTML=['reading','diner','park'].map(k=>'<button class="pick" data-go="'+k+'"><img src="views/'+k+'.jpg?v=1.3.0" alt="">'+icon('northeast')+'<span>'+this.t(k)+'</span></button>').join('');
     this.suggest();
     if(this.s)this.state(this.s);
   }
   async prepare(){
     if(location.protocol==='file:'){this.fault('secure');return}
     try{
-      this.data=await fetchJSON('directory.json');
+      this.data=await fetchJSON('directory.json?v=1.3.0');
       this.byId=Object.fromEntries(this.data.places.map(a=>[a.id,a]));
       const params=new URLSearchParams(location.search);
       if(params.has('lang')){
@@ -88,6 +86,9 @@ class Tour {
         return;
       }
       if(b.disabled)return;
+      if(b.id==='motion'&&e.detail>0&&this.input.modePointer&&
+          (e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents||
+           (!e.pointerType&&performance.now()-this.input.modePointer<1000)))return;
       const d=b.dataset;
       if(d.go)this.go(d.go);
       else if(d.do)this.do(d.do);
@@ -179,7 +180,7 @@ class Tour {
       this.rt.action('room',this.planned.key,this.planned.room);this.planned=null;
     }
     if(this.first){
-      this.note(this.t(this.mobile?'touchIntro':/lift|low/.test(dest.id)?'hintLift':'intro'),5.5);this.first=false;
+      this.note(this.t(this.mobile?(dest.fly?'touchFly':'touchIntro'):/lift|low/.test(dest.id)?'hintLift':'intro'),5.5);this.first=false;
     }else if(/lift|low/.test(dest.id)){
       this.note(this.mobile?this.t('use'):this.t('hintLift'),3.2);
     }else this.note(dest.title[this.lang],1.65);
@@ -252,8 +253,6 @@ class Tour {
       case 'lang':this.lang=1-this.lang;this.save();this.locale();this.address(this.screen==='play'?this.rt.current:this.suggested);if(this.layer==='settings')this.dialog('settings');break;
       case 'sound':p.sound=!p.sound;this.save();this.rt.action('mute',!p.sound);this.locale();if(this.layer==='settings')this.dialog(this.layer);break;
       case 'motion':this.rt.action('fly');break;
-      case 'glide':this.rt.action(k);if(this.layer)this.resume();break;
-      case 'hour':this.option('hour',(p.hour+1)%4);this.note(this.t('hours')[p.hour],1.4);break;
       case 'pin':this.map.pin();break;
       case 'clear':this.rt.action('clear');if(this.layer)this.resume();break;
       case 'plus':this.map.scale(1.6);break;
@@ -271,10 +270,9 @@ class Tour {
   }
   option(key,value){
     const p=this.preferences;
-    if(key==='hour'||key==='quality')p[key]=+value;
+    if(key==='quality')p[key]=+value;
     else p[key]=!p[key];
     if(key==='quality')this.rt.quality(p.quality);
-    if(key==='hour')this.rt.action('hour',p.hour);
     if(key==='stable')this.rt.action('steady',p.stable);
     if(key==='auto'&&!p.auto){this.rt.autoScale=1;this.rt.adjust()}
     this.save();
@@ -287,18 +285,14 @@ class Tour {
     const label=level.replace('_',' · ');
     const write=(sel,v)=>{const el=$(sel);if(el.textContent!==v)el.textContent=v};
     write('#floor-tag',label);write('#area',this.local(s[7]));write('#room',s[10]?'#'+s[10]:'');
-    const hour=s[15],hourName=this.t('hours')[hour];
-    this.render($('#hour'),icon(['sun','dusk','dusk','moon'][hour]));
-    const hourTip=this.t('hour')+' · '+hourName+' (T)';
-    if($('#hour').title!==hourTip){
-      $('#hour').title=hourTip;$('#hour').setAttribute('aria-label',hourTip);
-    }
     const modeBtn=$('#motion');
     this.render(modeBtn,icon(mode?'walk':'fly'));
-    if(modeBtn.disabled!==!!car[6])modeBtn.disabled=!!car[6];
+    modeBtn.disabled=!!car[7];
+    modeBtn.dataset.mode=mode?'fly':'walk';
+    this.label($('#touchbuttons [data-pad="Space"]'),mode?'rise':'jumpUp');
     if(modeBtn.title!==this.t(mode?'walkmode':'flymode'))this.label(modeBtn,mode?'walkmode':'flymode');
-    const action=this.local(s[11]);
-    const appear=this.mobile?icon(car.length?'lift':'door'):'<kbd>E</kbd>';
+    const action=car.length&&!mode?this.local(s[11]):'';
+    const appear=this.mobile?icon('lift'):'<kbd>E</kbd>';
     this.render($('#use'),action?appear+esc(action):'');
     this.render($('#lift-status'),car[6]?esc(car[0]+'     ·     L'+car[1]+(car[2]!==-1?'   '+(car[3]||'→')+'   L'+car[2]:'')):'');
     const target=$('#target');
@@ -311,14 +305,13 @@ class Tour {
     $('#wait-tile').classList.toggle('show',s[16]);
     const down=$('#touchbuttons [data-pad="KeyQ"]');if(down.hidden!==(mode===0))down.hidden=mode===0;
     const hot=(key,cmd,text)=>'<button data-do="'+cmd+'"><kbd>'+key+'</kbd>'+this.t(text)+'</button>';
-    let hints=car[6]?hot('L','lift','level'):hot('F','motion',mode?'walkmode':'flymode')+(mode?hot('G','glide','glide'):hot('L','lift','lift'));
-    if(!mark.length)hints+=hot('T','hour','hour');
+    let hints=car[6]?hot('L','lift','level'):hot('F','motion',mode?'walkmode':'flymode')+(mode?'':hot('L','lift','lift'));
     hints+=hot('Esc','menu','menu');
     this.render($('#hotkeys'),hints);
     if(last&&last[6]!==mode&&!this.rt.loading&&!this.layer&&Math.abs(last[0]-s[0])<5){
-      this.note(this.t(mode===2?'glide':mode===1?'flymode':'walkmode'),1.4);
+      this.note(this.t(mode?'flying':'walking'),1.4);
     }
-    if(!this.layer&&(!last||last[0]!==s[0]||last[1]!==s[1]||last[2]!==s[2]||last[3]!==s[3]||last[5]!==s[5]||last[9]!==level||last[13][3]!==mark[3]))this.map.mini(s);
+    if(!this.layer&&(!last||last[6]!==mode||last[0]!==s[0]||last[1]!==s[1]||last[2]!==s[2]||last[3]!==s[3]||last[5]!==s[5]||last[9]!==level||last[13][3]!==mark[3]))this.map.mini(s);
     const debug=$('#debug');if(debug.hidden===this.rt.statsOn)debug.hidden=!this.rt.statsOn;
     if(this.rt.statsOn){
       const v=this.rt,stream=v.stream;
@@ -341,19 +334,18 @@ class Tour {
       title=t('paused');
       body=primary('resume','play')+row('map','map','map','M')+
         row('lift','lift',this.s?.[12]?.[6]?'level':'lift','L')+row('diner','here','route','Shift + L')+
-        (!this.s?.[12]?.[6]?row('glide','glide','glide','G'):'')+row('settings','settings')+
+        row('settings','settings')+
         row('help','help','guide')+row('photo','focus','photo','H')+row('home','right','home');
     }else if(layer==='settings'){
       title=t('settings');
-      body='<div class="row"><span>'+t('hour')+'</span>'+icon(['sun','dusk','dusk','moon'][data.hour])+'</div><div class="band">'+t('hours').map((l,i)=>option('hour',i,l,i===data.hour)).join('')+'</div>'+
-        '<h3>'+t('detail')+'</h3><div class="band">'+t('quality').map((l,i)=>option('quality',i,l,data.quality===i)).join('')+'</div>'+
+      body='<h3>'+t('detail')+'</h3><div class="band">'+t('quality').map((l,i)=>option('quality',i,l,data.quality===i)).join('')+'</div>'+
         '<p class="caption">'+t('graphicsHelp')+'</p>'+toggle('adaptive','auto',data.auto)+toggle('steady','stable',data.stable)+toggle('audio','sound',data.sound)+
         '<label class="row"><span>'+t('sensitivity')+'</span><input id="sensitivity" type="range" min=".4" max="2" step=".1" value="'+data.sense+'"></label>'+
         toggle('stats','stats',this.rt.statsOn)+row('lang','globe','locale')+(document.fullscreenEnabled?row('fullscreen','expand',document.fullscreenElement?'shrink':'fullscreen'):'')+
         primary('back',null,'back');
     }else if(layer==='about'){
       title=t('dataTitle');
-      body='<img alt="" src="views/park.jpg"><p>'+t('data')+'</p><p>'+t('disclaimer')+'</p>'+
+      body='<img alt="" src="views/park.jpg?v=1.3.0"><p>'+t('data')+'</p><p>'+t('disclaimer')+'</p>'+
         '<p class="caption">Godot 4.8 · WebGL 2 · WebAssembly</p><div class="links">'+[['credits.txt',t('notes')],['Godot-LICENSE.txt','Godot'],['Manrope-OFL.txt','Manrope'],['Arabic-OFL.txt','Noto Sans Arabic']].map(a=>'<a target="_blank" rel="noopener" href="'+a[0]+'">'+a[1]+'</a>').join('')+'</div>';
     }else if(layer==='help'){
       title=t('guide');

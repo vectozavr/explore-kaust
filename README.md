@@ -4,27 +4,28 @@
 
 Walk through the library, ride a lift down to KAUST Diner, or fly over the Red Sea waterfront. This independent reconstruction of the academic campus in Thuwal, Saudi Arabia, runs in your browser.
 
-[![The KAUST library across the water at dusk, captured in the game](waterfront.jpg)](https://vectozavr.github.io/explore-kaust/?place=water)
+[![The KAUST library across the water in the late afternoon, captured in the game](waterfront.jpg)](https://vectozavr.github.io/explore-kaust/?place=water)
 
 ## Pick a starting point
 
 [Waterfront](https://vectozavr.github.io/explore-kaust/?place=water) · [Reading hall](https://vectozavr.github.io/explore-kaust/?place=reading) · [KAUST Diner lift](https://vectozavr.github.io/explore-kaust/?place=dinerlift) · [Aerial view](https://vectozavr.github.io/explore-kaust/?place=roof)
 
-Select the first button to start at the chosen location. Open the map to visit any of 38 places or look up a room. On a phone, turn the screen sideways, move with the left stick and swipe to look around.
+Select **Explore campus** to start in the air by the water. Fly through windows and walls, then land inside and walk. Ordinary doors stay open. Use the map to visit 38 places or look up a room.
+
+On a phone, move with the left stick and swipe to look around. Tap the walking figure to land, or the paper plane to take off. Use the arrows to change altitude.
 
 | Action | Keyboard and mouse |
 | --- | --- |
 | Walk and look around | WASD and mouse |
-| Open a door or call a lift | E |
+| Call a lift | E |
 | Choose a floor | Step into the cabin and press E |
 | Switch between walking and flying | F |
 | Ascend or descend in flight | Space or Q |
-| Glide | G |
+| Move faster | Shift |
 | Map and room search | M |
-| Change the time of day | T |
 | Pause and open settings | Esc |
 
-The first visit to the waterfront downloads about 30 MB. The game loads nearby parts of campus as you move. For slower devices, select **Settings → Graphics → Light**.
+The first visit to the waterfront downloads about 32 MB. The game streams nearby buildings and lighting as you move. The afternoon light is baked into the scene. For slower devices, select **Settings → Graphics → Light**.
 
 ## About the model
 

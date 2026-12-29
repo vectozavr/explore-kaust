@@ -31,10 +31,9 @@ svg.ico{width:21px;height:21px;display:block;fill:none;stroke:currentColor;strok
 h1{font-size:clamp(80px,9.05vw,170px);letter-spacing:-.071em;line-height:.97;font-weight:590;margin:0 0 12px -.045em}
 .hero p{font-weight:440;letter-spacing:-.033em;font-size:clamp(23px,2.05vw,38px);color:#fffef9;line-height:1.24;margin-left:3px}
 .joins{gap:14px;margin-top:clamp(28px,4.5vh,68px);flex-wrap:wrap}
-.mainbtn,.secondbtn{border-radius:42px;height:58px;padding:0 clamp(20px,1.8vw,36px);gap:12px;letter-spacing:-.015em;font-size:16px;font-weight:710}
+.mainbtn{border-radius:42px;height:58px;padding:0 clamp(20px,1.8vw,36px);gap:12px;letter-spacing:-.015em;font-size:16px;font-weight:710}
 .mainbtn{background:var(--paper);color:var(--ink)}
-.mainbtn svg,.secondbtn svg{width:23px;height:23px}
-.secondbtn{background:rgba(16,32,39,.28);border-color:rgba(255,255,255,.47)}
+.mainbtn svg{width:23px;height:23px}
 .featured{width:min(35vw,562px);flex:none}
 .feature-top{margin:0 0 15px}
 .feature-top .eyebrow{font-size:11px;color:#f1f2ee;letter-spacing:.15em}
@@ -184,7 +183,7 @@ footer button:hover,.feature-top button:hover{color:#bff4e5}
 :root{--pad:4vw}
 .featured{width:39vw}
 #picks{gap:8px}.pick{aspect-ratio:1.08;padding:10px}
-.joins{gap:10px}.mainbtn,.secondbtn{height:54px;font-size:15px;padding:0 18px;gap:9px}
+.joins{gap:10px}.mainbtn{height:54px;font-size:15px;padding:0 18px;gap:9px}
 #map-info{gap:8px;flex-wrap:wrap}.info{min-width:120px}
 #map-info .mainbtn,#map-info .pin-btn{padding:10px 14px}
 #hotkeys{flex-wrap:wrap;max-width:54%;gap:9px}
@@ -212,7 +211,7 @@ h1{font-size:clamp(64px,18.5vw,109px);margin-bottom:8px}
 .eyebrow.place{margin:0 0 12px 1px;letter-spacing:.17em;gap:7px;font-size:10px}
 .hero p{font-size:clamp(20px,5.2vw,25px);margin-left:1px}
 .joins{gap:9px;flex-wrap:nowrap;width:100%;max-width:420px;margin-top:24px}
-.joins button{height:50px;font-size:clamp(12px,3.46vw,15px);gap:7px;padding:0 7px;flex:1 1 auto;white-space:nowrap}
+.joins button{height:51px;font-size:15px;gap:10px;padding:0 24px;white-space:nowrap}
 .joins svg.ico{width:19px;height:19px}
 .featured{width:100%;max-width:490px}
 .feature-top{margin-bottom:11px}.feature-top .eyebrow{font-size:10px}.feature-top button{font-size:12px}
@@ -244,7 +243,7 @@ footer button:last-child{flex-shrink:1}footer button:last-child svg.ico{width:16
 #dialog{padding:17px 18px 22px;border-radius:20px;max-height:calc(100dvh - 2 * var(--top))}
 .band{gap:4px}.band .option{font-size:11px;padding:7px 5px}
 #pane p{font-size:13px}.row{font-size:13px}.listbtn{font-size:14px}
-#where{font-size:11px;display:flex;max-width:calc(100% - 198px);min-height:37px;padding:7px 11px;gap:5px;line-height:1.25}
+#where{font-size:11px;display:flex;max-width:calc(100% - 158px);min-height:37px;padding:7px 11px;gap:5px;line-height:1.25}
 #where #floor-tag{font-size:10px}#room{display:none}
 .playtools{gap:5px}.playtools .hudbtn{width:37px;height:37px}.playtools .hudbtn svg.ico{width:18px;height:18px}
 #use,#lift-status,#tip{font-size:12px;min-height:36px;max-width:75vw;width:max-content}
@@ -289,7 +288,7 @@ footer{min-height:calc(44px + env(safe-area-inset-bottom))}footer button{font-si
 }
 @media (max-width:375px){
 .brand{font-size:14px}.brand>svg{width:30px}.actions .round,.lang{width:34px;height:34px}
-.joins button{font-size:11.7px}.joins button svg.ico{width:16px}
+.joins button{font-size:14px}.joins button svg.ico{width:16px}
 }
 @media (pointer:coarse),(any-pointer:coarse){
 #swipe{position:absolute;inset:0;display:block;touch-action:none;z-index:0}
@@ -302,7 +301,11 @@ footer{min-height:calc(44px + env(safe-area-inset-bottom))}footer button{font-si
 #nub{width:43%;height:43%;background:rgba(253,254,248,.79);border-radius:50%;border:1px solid white;box-shadow:0 2px 13px rgba(3,24,32,.3)}
 #touchbuttons{display:grid;position:absolute;bottom:calc(var(--bottom) + 18px);right:calc(var(--right) + 6px);grid-template-columns:auto auto;gap:10px;align-items:end;z-index:2}
 #touchbuttons button{width:51px;height:51px;touch-action:none}
-#touchbuttons button:first-child{grid-row:span 2}
+#touchbuttons #motion{grid-row:span 2;border-color:#c8f2e5c9;background:#143c3dec;color:#c2f5e7}
+#touchbuttons #motion:disabled{opacity:.48}
+#touchbuttons #motion:active{background:#205354}
+#gamepad.sprint{border-color:var(--aqua);box-shadow:0 0 0 3px #a9ead94d}
+#gamepad.sprint #nub{background:var(--aqua)}
 body.focus #gamepad{opacity:.08}
 }
 @media (pointer:coarse) and (max-height:480px){

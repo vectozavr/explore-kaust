@@ -6,7 +6,7 @@ class Visitor {
     this.active=false;
     this.inGame=false;
     this.controls=new Set();
-    this.pad=[0,0];
+    this.pad=[0,0];this.sprint=false;
     this.dx=0;this.dy=0;
     this.actions=[];
     this.stamp=0;
@@ -31,6 +31,8 @@ class Visitor {
     window.KAUST={
       controls:()=>v.poll(),
       metrics:()=>v.statsOn,
+      lightNext:()=>v.lights?.next()??-1,
+      lightBytes:()=>v.lights.pop(),
       boot:()=>JSON.stringify(v.options),
       begin:(place,x,y,z)=>{
         const dest=v.view.byId[place];
@@ -97,7 +99,7 @@ class Visitor {
   }
   adjust(){
     const coarse=matchMedia('(pointer:coarse)').matches;
-    const cap=([.59,1.22,2.32][this.options.quality])*(coarse?.78:1)*1e6;
+    const cap=(coarse?[.85,1.28,2.14]:[.88,1.64,2.68])[this.options.quality]*1e6;
     const ratio=Math.min(Math.max(1,devicePixelRatio),Math.sqrt(cap/(innerWidth*innerHeight)))*this.autoScale;
     const w=Math.max(2,Math.round(innerWidth*ratio/2)*2),h=Math.max(2,Math.round(innerHeight*ratio/2)*2);
     if(this.canvas.width!==w||this.canvas.height!==h){
@@ -120,11 +122,13 @@ class Visitor {
         const tag=document.createElement('script');
         tag.src='godot.js';tag.onload=ok;tag.onerror=no;document.head.appendChild(tag);
       });
-      const cells=fetchJSON('cells.gz').then(rows=>{
+      const cells=fetchJSON('cells.gz?v=1.3.0').then(rows=>{
         this.stream=new Districts(rows,this.options.quality,(type,err)=>this.view.fault(type,err));
         this.stream.focus(dest);
       });
-      [this.sizes]=await Promise.all([fetchJSON('sizes.json'),js,cells]);
+      [this.sizes]=await Promise.all([fetchJSON('sizes.json?v=1.3.0'),js,cells]);
+      this.lights=new LightPages(this.sizes.lights);
+      this.lights.locate(...dest.p);
       const missing=Engine.getMissingFeatures({threads:false});
       if(missing.length){console.warn('Features',missing);this.view.fault('gpu');return}
       this.engine=new Engine({
@@ -161,6 +165,7 @@ class Visitor {
     this.stamp=t;
     this.prev=s;
     if(!this.loading)this.stream.center(s[0],s[1],s[2],s[3],s[4],s[5],false,s[17]);
+    if(!this.loading)this.lights?.locate(s[0],s[1],s[2]);
     this.view.state(s);
   }
   trackFPS(diff,t,dt){
@@ -171,8 +176,8 @@ class Visitor {
     const rate=this.framesAt*1000/this.period;
     this.period=0;this.framesAt=0;
     const last=this.autoScale;
-    if(rate<33)this.autoScale=Math.max(.65,this.autoScale-.12);
-    else if(rate>=53)this.autoScale=Math.min(1,this.autoScale+.07);
+    if(rate<33)this.autoScale=Math.max(.62,this.autoScale-.10);
+    else if(rate>=53)this.autoScale=Math.min(1,this.autoScale+.05);
     if(last!==this.autoScale)this.adjust();
   }
   go(dest) {
@@ -183,6 +188,7 @@ class Visitor {
     this.current=dest.id;
     this.loading=true;
     this.stream.focus(dest);
+    this.lights?.locate(...dest.p);
     this.view.depart(dest);
     this.action('go',dest.id);
   }
@@ -192,14 +198,14 @@ class Visitor {
     this.reset();
   }
   play(){this.inGame=true;this.reset()}
-  reset(){this.pad=[0,0];this.controls.clear();this.dx=this.dy=0}
+  reset(){this.pad=[0,0];this.sprint=false;this.controls.clear();this.dx=this.dy=0}
   poll() {
     const keys=this.controls;
     const count=key=>keys.has(key)?1:0;
     const x=count('KeyD')-count('KeyA')+this.pad[0];
     const z=count('KeyS')-count('KeyW')+this.pad[1];
     const up=count('Space')-Math.max(count('KeyQ'),count('ControlLeft'));
-    const state=[!this.inGame,x,z,up,keys.has('ShiftLeft')||keys.has('ShiftRight'),keys.has('KeyC'),keys.has('Zoom'),this.dx,this.dy,this.actions];
+    const state=[!this.inGame,x,z,up,this.sprint||keys.has('ShiftLeft')||keys.has('ShiftRight'),keys.has('KeyC'),keys.has('Zoom'),this.dx,this.dy,this.actions];
     const txt=JSON.stringify(state);
     this.actions=[];this.dx=this.dy=0;
     return txt;

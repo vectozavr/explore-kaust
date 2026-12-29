@@ -3,6 +3,7 @@ class TourInput {
   constructor(app) {
     this.app=app; this.rt=app.rt;
     this.drag=null; this.stick=null;this.lock=false;this.held=new Map();
+    this.modePointer=0;
     this.recentExit=0;this.intent=false;this.safeDelay=0;this.suppress=false;
     window.addEventListener('keydown',e=>this.key(e),true);
     window.addEventListener('keyup',e=>this.unkey(e),true);
@@ -59,12 +60,20 @@ class TourInput {
   reset(){
     this.rt.reset();this.drag=null;this.stick=null;this.held.clear();this.stickVisual(0,0);
   }
-  stickVisual(x,y){$('#nub').style.transform='translate('+x+'px,'+y+'px)'}
+  stickVisual(x,y){if(!x&&!y)$('#gamepad').classList.remove('sprint');$('#nub').style.transform='translate('+x+'px,'+y+'px)'}
   press(e){
     if(!this.playing())return;
     const hit=e.target.closest('button,[data-pad],#gamepad');
     if(hit&&!this.lock){
-      if(hit.dataset.pad){
+      if(hit.id==='motion'&&e.pointerType==='touch'){
+        // A second finger never generates a reliable click while the first
+        // holds the stick. Act on the pointer and suppress its compatibility click.
+        if(!hit.disabled){
+          this.modePointer=performance.now();
+          this.rt.action('fly');
+        }
+        e.preventDefault();
+      }else if(hit.dataset.pad){
         hit.setPointerCapture(e.pointerId);
         this.held.set(e.pointerId,hit.dataset.pad);
         this.rt.controls.add(hit.dataset.pad);
@@ -98,6 +107,9 @@ class TourInput {
       const d=Math.hypot(x,y);const f=Math.max(d,stick.r);
       this.stickVisual(x*stick.r/f,y*stick.r/f);
       this.rt.pad=d<stick.r*.13?[0,0]:[x/f,y/f];
+      // Stretch the stick past its ring to sprint. A second thumb stays free.
+      this.rt.sprint=d>stick.r*1.72;
+      $('#gamepad').classList.toggle('sprint',this.rt.sprint);
       return;
     }
     const dr=this.drag;
@@ -111,7 +123,7 @@ class TourInput {
   release(e,cancel=false){
     if(e.button===2)this.rt.controls.delete('Zoom');
     if(this.stick&&e.pointerId===this.stick.id){
-      this.stick=null;this.rt.pad=[0,0];this.stickVisual(0,0);
+      this.stick=null;this.rt.pad=[0,0];this.rt.sprint=false;this.stickVisual(0,0);
     }
     const key=this.held.get(e.pointerId);
     if(key){this.rt.controls.delete(key);this.held.delete(e.pointerId)}
@@ -152,7 +164,7 @@ class TourInput {
     if(!this.playing())return;
     if(e.ctrlKey&&c!=='ControlLeft')return;
     const physical=['KeyA','KeyD','KeyW','KeyS','KeyC','Space','ShiftLeft','ShiftRight','KeyQ','ControlLeft'];
-    const motion={KeyE:'use',KeyF:'motion',KeyG:'glide',KeyL:e.shiftKey?'diner':'lift',KeyM:'map',KeyT:'hour',KeyH:'photo',KeyP:'menu',KeyR:'reset',KeyK:'sound',Slash:'help',F1:'help',F3:'stats'}[c];
+    const motion={KeyE:'use',KeyF:'motion',KeyL:e.shiftKey?'diner':'lift',KeyM:'map',KeyH:'photo',KeyP:'menu',KeyR:'reset',KeyK:'sound',Slash:'help',F1:'help',F3:'stats'}[c];
     if(physical.includes(c)||motion||c==='KeyZ'||c==='Tab'){
       e.preventDefault();e.stopPropagation();
       if(e.repeat)return;
