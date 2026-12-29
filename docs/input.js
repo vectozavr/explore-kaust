@@ -3,7 +3,7 @@ class TourInput {
   constructor(app) {
     this.app=app; this.rt=app.rt;
     this.drag=null; this.stick=null;this.lock=false;this.held=new Map();
-    this.modePointer=0;
+    this.modePointer=-1e9;this.modeFinger=null;
     this.recentExit=0;this.intent=false;this.safeDelay=0;this.suppress=false;
     window.addEventListener('keydown',e=>this.key(e),true);
     window.addEventListener('keyup',e=>this.unkey(e),true);
@@ -58,7 +58,7 @@ class TourInput {
     try{await this.rt.canvas.requestPointerLock()}catch(_){this.app.note(this.app.t('drag'),1.4)}
   }
   reset(){
-    this.rt.reset();this.drag=null;this.stick=null;this.held.clear();this.stickVisual(0,0);
+    this.rt.reset();this.drag=null;this.stick=null;this.modeFinger=null;this.held.clear();this.stickVisual(0,0);
   }
   stickVisual(x,y){if(!x&&!y)$('#gamepad').classList.remove('sprint');$('#nub').style.transform='translate('+x+'px,'+y+'px)'}
   press(e){
@@ -69,7 +69,7 @@ class TourInput {
         // A second finger never generates a reliable click while the first
         // holds the stick. Act on the pointer and suppress its compatibility click.
         if(!hit.disabled){
-          this.modePointer=performance.now();
+          this.modeFinger=e.pointerId;
           this.rt.action('fly');
         }
         e.preventDefault();
@@ -120,7 +120,10 @@ class TourInput {
     const scale=dr.touch?Math.min(3.4,1160/Math.min(innerWidth,innerHeight)):1.6;
     this.rt.dx+=dx*scale;this.rt.dy+=dy*scale;
   }
+  // Safari follows a tap with a click that may claim to come from a mouse.
+  tapEcho(){return this.modeFinger!==null||performance.now()-this.modePointer<700}
   release(e,cancel=false){
+    if(e.pointerId===this.modeFinger){this.modeFinger=null;this.modePointer=performance.now()}
     if(e.button===2)this.rt.controls.delete('Zoom');
     if(this.stick&&e.pointerId===this.stick.id){
       this.stick=null;this.rt.pad=[0,0];this.rt.sprint=false;this.stickVisual(0,0);

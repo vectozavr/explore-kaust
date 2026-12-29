@@ -122,11 +122,11 @@ class Visitor {
         const tag=document.createElement('script');
         tag.src='godot.js';tag.onload=ok;tag.onerror=no;document.head.appendChild(tag);
       });
-      const cells=fetchJSON('cells.gz?v=1.5.1').then(rows=>{
+      const cells=fetchJSON('cells.gz?v=1.5.2').then(rows=>{
         this.stream=new Districts(rows,this.options.quality,(type,err)=>this.view.fault(type,err));
         this.stream.focus(dest);
       });
-      [this.sizes]=await Promise.all([fetchJSON('sizes.json?v=1.5.1'),js,cells]);
+      [this.sizes]=await Promise.all([fetchJSON('sizes.json?v=1.5.2'),js,cells]);
       this.lights=new LightPages(this.sizes.lights);
       this.lights.locate(...dest.p);
       const missing=Engine.getMissingFeatures({threads:false});
